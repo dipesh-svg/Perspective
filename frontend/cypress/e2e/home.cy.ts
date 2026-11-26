@@ -2,7 +2,6 @@
 
 describe("Perspective landing page", () => {
   beforeEach(() => {
-    cy.viewport(1280, 900);
     cy.visit("/en");
   });
 

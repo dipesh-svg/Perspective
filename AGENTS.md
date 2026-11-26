@@ -14,6 +14,7 @@ Perspective is an AI-powered platform by AOSSIE designed to combat echo chambers
 - **Backend:** FastAPI, Python 3.13, LangGraph, LangChain, Groq SDK (LLaMA 3.3), Pinecone Vector DB, Sentence Transformers (`all-MiniLM-L6-v2`), `uv` package manager.
 - **Frontend Build:** `npm run build` (inside `frontend/`; static export to `frontend/out`, deployed to GitHub Pages)
 - **Frontend Lint / Types / Tests:** `npm run lint`, `npx tsc --noEmit`, `npm run test:coverage` (90% threshold on the whole code base: `app/`, `components/`, `hooks/`, `config/`, `i18n/`, `lib/`; exclusions with reasons in `frontend/vitest.config.mts`; enforced in CI)
+- **Frontend E2E:** `npm run test:e2e` (Cypress, inside `frontend/`; needs `npm run dev` running; specs in `frontend/cypress/e2e/` with the backend requests intercepted)
 - **Frontend Develop:** `npm run dev` (inside `frontend/`; runs on Turbopack, as the webpack dev server intermittently fails the first `/en` load with `Expected clientReferenceManifest to be defined`)
 - **Backend Develop:** `uv run main.py` (inside `backend/`)
 - **Backend Tests:** `uv run pytest`, or `uv run pytest --cov` for coverage (inside `backend/`; 90% threshold on `app/` and `main.py`; no API keys or network needed, enforced in CI). API reference: [`backend/API.md`](backend/API.md)
