@@ -207,7 +207,9 @@ export default function HomePage() {
       setIsAnalyzing(false);
       setCurrentStepIndex(0);
       const msg = err instanceof Error ? err.message : "Analysis failed";
-      setErrorMsg(`${t("invalidUrlError")} (${msg})`);
+      // Only a 400 means the backend refused the URL; a timeout, network error or 5xx is not the reader's fault
+      const status = (err as { response?: { status?: number } } | null)?.response?.status;
+      setErrorMsg(`${t(status === 400 ? "invalidUrlError" : "analysisFailedError")} (${msg})`);
       setIsHighlighted(true);
       setTimeout(() => setIsHighlighted(false), 3000);
     }

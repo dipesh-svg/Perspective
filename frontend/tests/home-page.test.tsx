@@ -167,7 +167,8 @@ describe("analysis request", () => {
     fireEvent.change(inputs()[0], { target: { value: article } });
     submit();
     await advance(0);
-    expect(screen.getByText(`${hero.invalidUrlError} (Network Error)`)).toBeInTheDocument();
+    expect(screen.getByText(`${hero.analysisFailedError} (Network Error)`)).toBeInTheDocument();
+    expect(screen.queryByText(hero.invalidUrlError, { exact: false })).toBeNull();
     for (const input of inputs()) expect(input).toBeEnabled();
     await advance(5000);
     expect(nextRouter.push).not.toHaveBeenCalled();
@@ -179,7 +180,38 @@ describe("analysis request", () => {
     fireEvent.change(inputs()[0], { target: { value: article } });
     submit();
     await advance(0);
-    expect(screen.getByText(`${hero.invalidUrlError} (Analysis failed)`)).toBeInTheDocument();
+    expect(screen.getByText(`${hero.analysisFailedError} (Analysis failed)`)).toBeInTheDocument();
+  });
+
+  it("does not blame the URL when the backend errors out", async () => {
+    post.mockRejectedValue(
+      Object.assign(new Error("Request failed with status code 503"), { response: { status: 503 } }),
+    );
+    renderWithIntl(<HomePage />);
+    fireEvent.change(inputs()[0], { target: { value: article } });
+    submit();
+    await advance(0);
+    expect(screen.getByText(`${hero.analysisFailedError} (Request failed with status code 503)`)).toBeInTheDocument();
+  });
+
+  it("asks for another URL when the backend rejects it with a 400", async () => {
+    post.mockRejectedValue(
+      Object.assign(new Error("Request failed with status code 400"), { response: { status: 400 } }),
+    );
+    renderWithIntl(<HomePage />);
+    fireEvent.change(inputs()[0], { target: { value: article } });
+    submit();
+    await advance(0);
+    expect(screen.getByText(`${hero.invalidUrlError} (Request failed with status code 400)`)).toBeInTheDocument();
+  });
+
+  it("shows the failure in Hindi on the Hindi page", async () => {
+    post.mockRejectedValue(new Error("Network Error"));
+    renderWithIntl(<HomePage />, { locale: "hi" });
+    fireEvent.change(inputs("hi")[0], { target: { value: article } });
+    submit();
+    await advance(0);
+    expect(screen.getByText(`${catalogs.hi.Hero.analysisFailedError} (Network Error)`)).toBeInTheDocument();
   });
 });
 

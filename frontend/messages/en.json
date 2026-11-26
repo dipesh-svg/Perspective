@@ -26,6 +26,7 @@
     "tapToView": "Tap to View a Perspective",
     "noUrlError": "Please enter or select a valid article URL to get perspectives.",
     "invalidUrlError": "Please enter a valid web URL (e.g. https://example.com/article)",
+    "analysisFailedError": "We couldn't analyse this article right now. Please try again in a moment.",
     "noSignInRequired": "No sign in required. It’s completely free.",
     "legalNotice": "By analysing an article, you agree to our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>.",
     "fetchingArticle": "Fetching Article...",
