@@ -138,6 +138,28 @@ describe("analysis request", () => {
     expect(nextRouter.push).toHaveBeenCalledWith("/en/analyze/results");
   });
 
+  // Shapes from backend/API.md: both endpoints report these failures with status 200
+  it.each([
+    ["the workflow stops", { status: "stopped_due_to_error", cleaned_text: "Some text" }, { bias_score: 30 }],
+    [
+      "the bias check fails",
+      { perspective: "other side" },
+      { status: "error", error_from: "bias_detection", message: "No readable text could be extracted from this article." },
+    ],
+  ])("shows an error instead of a report when %s", async (_case, processData, biasData) => {
+    post.mockImplementation(async (url: string) => (url.endsWith("/bias") ? { data: biasData } : { data: processData }));
+    renderWithIntl(<HomePage />);
+    fireEvent.change(inputs()[0], { target: { value: article } });
+    submit();
+    await advance(0);
+    expect(screen.getByText(hero.analysisIncompleteError)).toBeInTheDocument();
+    for (const input of inputs()) expect(input).toBeEnabled();
+    expect(sessionStorage.getItem("analysisResult")).toBeNull();
+    expect(sessionStorage.getItem("BiasScore")).toBeNull();
+    await advance(5000);
+    expect(nextRouter.push).not.toHaveBeenCalled();
+  });
+
   it("navigates right away when the backend answers after the animation has finished", async () => {
     const pending: Array<(value: unknown) => void> = [];
     post.mockImplementation(() => new Promise((r) => pending.push(r)) as never);

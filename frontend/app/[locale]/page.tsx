@@ -193,6 +193,18 @@ export default function HomePage() {
         axios.post(apiUrl("bias"), { url: targetUrl }, { timeout: API_TIMEOUT_MS.analysis }),
       ]);
 
+      // Both endpoints answer 200 when the article couldn't be analysed (no readable text, a failed model call),
+      // so check the bodies before storing them, or the report would show its default scores as real results
+      if (processRes.data?.status === "stopped_due_to_error" || biasRes.data?.status === "error") {
+        clearInterval(stepInterval);
+        setIsAnalyzing(false);
+        setCurrentStepIndex(0);
+        setErrorMsg(t("analysisIncompleteError"));
+        setIsHighlighted(true);
+        setTimeout(() => setIsHighlighted(false), 3000);
+        return;
+      }
+
       sessionStorage.setItem("BiasScore", JSON.stringify(biasRes.data));
       sessionStorage.setItem("analysisResult", JSON.stringify(processRes.data));
 
